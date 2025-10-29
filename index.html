@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gra Clicker RPG</title>
+    <style>
+        :root {
+            --color-white: rgba(255, 255, 255, 1);
+            --color-black: rgba(0, 0, 0, 1);
+            --color-cream-50: rgba(252, 252, 249, 1);
+            --color-cream-100: rgba(255, 255, 253, 1);
+            --color-gray-200: rgba(245, 245, 245, 1);
+            --color-gray-300: rgba(167, 169, 169, 1);
+            --color-gray-400: rgba(119, 124, 124, 1);
+            --color-slate-500: rgba(98, 108, 113, 1);
+            --color-brown-600: rgba(94, 82, 64, 1);
+            --color-charcoal-700: rgba(31, 33, 33, 1);
+            --color-charcoal-800: rgba(38, 40, 40, 1);
+            --color-slate-900: rgba(19, 52, 59, 1);
+            --color-teal-300: rgba(50, 184, 198, 1);
+            --color-teal-400: rgba(45, 166, 178, 1);
+            --color-teal-500: rgba(33, 128, 141, 1);
+            --color-teal-600: rgba(29, 116, 128, 1);
+            --color-teal-700: rgba(26, 104, 115, 1);
+            --color-red-500: rgba(192, 21, 47, 1);
+            --color-orange-500: rgba(168, 75, 47, 1);
+            --color-brown-600-rgb: 94, 82, 64;
+            --color-teal-500-rgb: 33, 128, 141;
+            --color-slate-900-rgb: 19, 52, 59;
+            --color-background: var(--color-cream-50);
+            --color-surface: var(--color-cream-100);
+            --color-text: var(--color-slate-900);
+            --color-text-secondary: var(--color-slate-500);
+            --color-primary: var(--color-teal-500);
+            --color-primary-hover: var(--color-teal-600);
+            --color-border: rgba(var(--color-brown-600-rgb), 0.2);
+            --color-card-border: rgba(var(--color-brown-600-rgb), 0.12);
+            --font-family-base: "FKGroteskNeue", "Geist", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --font-size-sm: 12px;
+            --font-size-base: 14px;
+            --font-size-lg: 16px;
+            --font-size-xl: 18px;
+            --font-size-2xl: 20px;
+            --font-size-3xl: 24px;
+            --font-size-4xl: 30px;
+            --font-weight-medium: 500;
+            --font-weight-semibold: 550;
+            --font-weight-bold: 600;
+            --space-8: 8px;
+            --space-12: 12px;
+            --space-16: 16px;
+            --space-20: 20px;
+            --space-24: 24px;
+            --space-32: 32px;
+            --radius-base: 8px;
+            --radius-lg: 12px;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.04), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --color-background: var(--color-charcoal-700);
+                --color-surface: var(--color-charcoal-800);
+                --color-text: var(--color-gray-200);
+                --color-text-secondary: rgba(167, 169, 169, 0.7);
+                --color-primary: var(--color-teal-300);
+                --color-primary-hover: var(--color-teal-400);
+                --color-border: rgba(119, 124, 124, 0.3);
+                --color-card-border: rgba(119, 124, 124, 0.2);
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family-base);
+            background-color: var(--color-background);
+            color: var(--color-text);
+            line-height: 1.6;
+            padding: var(--space-20);
+        }
+
+        .game-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: var(--font-size-4xl);
+            font-weight: var(--font-weight-bold);
+            margin-bottom: var(--space-32);
+            color: var(--color-primary);
+        }
+
+        .game-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-20);
+            margin-bottom: var(--space-20);
+        }
+
+        @media (max-width: 768px) {
+            .game-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-card-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-24);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .card h2 {
+            font-size: var(--font-size-2xl);
+            font-weight: var(--font-weight-semibold);
+            margin-bottom: var(--space-16);
+            color: var(--color-text);
+        }
+
+        .character-info {
+            text-align: center;
+        }
+
+        .level-display {
+            font-size: var(--font-size-3xl);
+            font-weight: var(--font-weight-bold);
+            color: var(--color-primary);
+            margin-bottom: var(--space-16);
+        }
+
+        .gold-display {
+            font-size: var(--font-size-2xl);
+            font-weight: var(--font-weight-semibold);
+            margin-bottom: var(--space-24);
+            color: var(--color-text);
+        }
+
+        .gold-amount {
+            color: #FFD700;
+            font-weight: var(--font-weight-bold);
+        }
+
+        .click-button {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-hover) 100%);
+            color: white;
+            font-size: var(--font-size-3xl);
+            font-weight: var(--font-weight-bold);
+            border: 4px solid var(--color-primary-hover);
+            cursor: pointer;
+            margin: 0 auto var(--space-24);
+            display: block;
+            transition: transform 0.1s, box-shadow 0.1s;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .click-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .click-button:active {
+            transform: scale(0.95);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--space-12);
+        }
+
+        .stat-item {
+            background-color: var(--color-background);
+            padding: var(--space-12);
+            border-radius: var(--radius-base);
+            border: 1px solid var(--color-border);
+        }
+
+        .stat-label {
+            font-size: var(--font-size-sm);
+            color: var(--color-text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-size: var(--font-size-xl);
+            font-weight: var(--font-weight-bold);
+            color: var(--color-text);
+        }
+
+        .upgrade-item {
+            background-color: var(--color-background);
+            padding: var(--space-16);
+            border-radius: var(--radius-base);
+            border: 1px solid var(--color-border);
+            margin-bottom: var(--space-12);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .upgrade-info {
+            flex: 1;
+        }
+
+        .upgrade-name {
+            font-size: var(--font-size-lg);
+            font-weight: var(--font-weight-semibold);
+            margin-bottom: 4px;
+        }
+
+        .upgrade-description {
+            font-size: var(--font-size-sm);
+            color: var(--color-text-secondary);
+        }
+
+        .upgrade-button {
+            background-color: var(--color-primary);
+            color: white;
+            border: none;
+            padding: var(--space-8) var(--space-16);
+            border-radius: var(--radius-base);
+            font-size: var(--font-size-base);
+            font-weight: var(--font-weight-medium);
+            cursor: pointer;
+            transition: background-color 0.2s;
+            white-space: nowrap;
+            margin-left: var(--space-12);
+        }
+
+        .upgrade-button:hover:not(:disabled) {
+            background-color: var(--color-primary-hover);
+        }
+
+        .upgrade-button:disabled {
+            background-color: var(--color-gray-300);
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .achievement-item {
+            background-color: var(--color-background);
+            padding: var(--space-12);
+            border-radius: var(--radius-base);
+            border: 1px solid var(--color-border);
+            margin-bottom: var(--space-8);
+            display: flex;
+            align-items: center;
+            gap: var(--space-12);
+        }
+
+        .achievement-item.unlocked {
+            border-color: var(--color-primary);
+            background-color: rgba(var(--color-teal-500-rgb), 0.1);
+        }
+
+        .achievement-icon {
+            width: 40px;
+            height: 40px;
+            background-color: var(--color-gray-300);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--font-size-xl);
+            flex-shrink: 0;
+        }
+
+        .achievement-item.unlocked .achievement-icon {
+            background-color: var(--color-primary);
+            color: white;
+        }
+
+        .achievement-info {
+            flex: 1;
+        }
+
+        .achievement-name {
+            font-weight: var(--font-weight-semibold);
+            font-size: var(--font-size-base);
+        }
+
+        .achievement-description {
+            font-size: var(--font-size-sm);
+            color: var(--color-text-secondary);
+        }
+
+        .stats-item {
+            display: flex;
+            justify-content: space-between;
+            padding: var(--space-8) 0;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .stats-item:last-child {
+            border-bottom: none;
+        }
+
+        .stats-label {
+            color: var(--color-text-secondary);
+            font-size: var(--font-size-base);
+        }
+
+        .stats-value {
+            font-weight: var(--font-weight-semibold);
+            font-size: var(--font-size-base);
+        }
+
+        .click-feedback {
+            position: fixed;
+            pointer-events: none;
+            font-size: var(--font-size-xl);
+            font-weight: var(--font-weight-bold);
+            color: #FFD700;
+            animation: floatUp 1s ease-out forwards;
+            z-index: 1000;
+        }
+
+        .click-feedback.critical {
+            color: #FF4444;
+            font-size: var(--font-size-3xl);
+        }
+
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100px);
+            }
+        }
+
+        .auto-clicker-toggle {
+            text-align: center;
+            margin-top: var(--space-16);
+        }
+
+        .toggle-button {
+            background-color: var(--color-primary);
+            color: white;
+            border: none;
+            padding: var(--space-12) var(--space-24);
+            border-radius: var(--radius-base);
+            font-size: var(--font-size-base);
+            font-weight: var(--font-weight-medium);
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .toggle-button:hover {
+            background-color: var(--color-primary-hover);
+        }
+
+        .toggle-button.active {
+            background-color: #4CAF50;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>⚔️ Clicker RPG ⚔️</h1>
+        
+        <div class="game-layout">
+            <!-- Character Info -->
+            <div class="card character-info">
+                <h2>Postać</h2>
+                <div class="level-display">Poziom: <span id="level">1</span></div>
+                <div class="gold-display">💰 Złoto: <span class="gold-amount" id="gold">0</span></div>
+                <button class="click-button" id="clickButton">KLIKNIJ!</button>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-label">⚔️ Siła</div>
+                        <div class="stat-value" id="strength">1</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">❤️ Zdrowie</div>
+                        <div class="stat-value" id="health">100</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">⚡ Szybkość</div>
+                        <div class="stat-value" id="speed">1</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">🍀 Szczęście</div>
+                        <div class="stat-value" id="luck">1</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">🧠 Inteligencja</div>
+                        <div class="stat-value" id="intelligence">1</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">⭐ Doświadczenie</div>
+                        <div class="stat-value" id="experience">0</div>
+                    </div>
+                </div>
+                <div class="auto-clicker-toggle">
+                    <button class="toggle-button" id="autoClickerToggle">Auto-Clicker: OFF</button>
+                </div>
+            </div>
+
+            <!-- Upgrades -->
+            <div class="card">
+                <h2>Ulepszenia</h2>
+                <div id="upgradesContainer">
+                    <div class="upgrade-item">
+                        <div class="upgrade-info">
+                            <div class="upgrade-name">⚔️ Zwiększ Siłę</div>
+                            <div class="upgrade-description">Poziom: <span id="strengthLevel">1</span> | Zwiększa złoto za klik</div>
+                        </div>
+                        <button class="upgrade-button" id="upgradeStrength" data-stat="strength">
+                            <span id="strengthCost">10</span> 💰
+                        </button>
+                    </div>
+                    <div class="upgrade-item">
+                        <div class="upgrade-info">
+                            <div class="upgrade-name">❤️ Zwiększ Zdrowie</div>
+                            <div class="upgrade-description">Poziom: <span id="healthLevel">100</span> | Zwiększa max HP</div>
+                        </div>
+                        <button class="upgrade-button" id="upgradeHealth" data-stat="health">
+                            <span id="healthCost">15</span> 💰
+                        </button>
+                    </div>
+                    <div class="upgrade-item">
+                        <div class="upgrade-info">
+                            <div class="upgrade-name">⚡ Zwiększ Szybkość</div>
+                            <div class="upgrade-description">Poziom: <span id="speedLevel">1</span> | Zwiększa auto-klik</div>
+                        </div>
+                        <button class="upgrade-button" id="upgradeSpeed" data-stat="speed">
+                            <span id="speedCost">25</span> 💰
+                        </button>
+                    </div>
+                    <div class="upgrade-item">
+                        <div class="upgrade-info">
+                            <div class="upgrade-name">🍀 Zwiększ Szczęście</div>
+                            <div class="upgrade-description">Poziom: <span id="luckLevel">1</span> | Zwiększa szansę na kryt</div>
+                        </div>
+                        <button class="upgrade-button" id="upgradeLuck" data-stat="luck">
+                            <span id="luckCost">30</span> 💰
+                        </button>
+                    </div>
+                    <div class="upgrade-item">
+                        <div class="upgrade-info">
+                            <div class="upgrade-name">🧠 Zwiększ Inteligencję</div>
+                            <div class="upgrade-description">Poziom: <span id="intelligenceLevel">1</span> | Zwiększa EXP</div>
+                        </div>
+                        <button class="upgrade-button" id="upgradeIntelligence" data-stat="intelligence">
+                            <span id="intelligenceCost">20</span> 💰
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="game-layout">
+            <!-- Achievements -->
+            <div class="card">
+                <h2>Osiągnięcia</h2>
+                <div id="achievementsContainer"></div>
+            </div>
+
+            <!-- Statistics -->
+            <div class="card">
+                <h2>Statystyki Gry</h2>
+                <div id="statisticsContainer">
+                    <div class="stats-item">
+                        <span class="stats-label">Całkowite kliknięcia:</span>
+                        <span class="stats-value" id="totalClicks">0</span>
+                    </div>
+                    <div class="stats-item">
+                        <span class="stats-label">Całkowite złoto:</span>
+                        <span class="stats-value" id="totalGold">0</span>
+                    </div>
+                    <div class="stats-item">
+                        <span class="stats-label">Kupione ulepszenia:</span>
+                        <span class="stats-value" id="totalUpgrades">0</span>
+                    </div>
+                    <div class="stats-item">
+                        <span class="stats-label">Trafienia krytyczne:</span>
+                        <span class="stats-value" id="criticalHits">0</span>
+                    </div>
+                    <div class="stats-item">
+                        <span class="stats-label">Złoto za klik:</span>
+                        <span class="stats-value" id="goldPerClick">1</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        const gameState = {
+            gold: 0,
+            level: 1,
+            experience: 0,
+            stats: {
+                strength: 1,
+                health: 100,
+                speed: 1,
+                luck: 1,
+                intelligence: 1
+            },
+            upgradeCosts: {
+                strength: 10,
+                health: 15,
+                speed: 25,
+                luck: 30,
+                intelligence: 20
+            },
+            statistics: {
+                totalClicks: 0,
+                totalGoldEarned: 0,
+                totalUpgrades: 0,
+                criticalHits: 0
+            },
+            achievements: [
+                { name: "Pierwszy Klik", description: "Wykonaj pierwszy klik", requirement: 1, type: "clicks", unlocked: false },
+                { name: "Pierwsze Ulepszenie", description: "Kup pierwsze ulepszenie", requirement: 1, type: "upgrades", unlocked: false },
+                { name: "Bogaty Gracz", description: "Zdobądź 1000 złota", requirement: 1000, type: "total_gold", unlocked: false },
+                { name: "Mistrz Klików", description: "Wykonaj 100 klików", requirement: 100, type: "clicks", unlocked: false },
+                { name: "Poziom 5", description: "Osiągnij 5 poziom", requirement: 5, type: "level", unlocked: false },
+                { name: "Bogacz", description: "Zdobądź 10000 złota", requirement: 10000, type: "total_gold", unlocked: false },
+                { name: "Veteran", description: "Osiągnij 10 poziom", requirement: 10, type: "level", unlocked: false }
+            ],
+            autoClickerEnabled: false,
+            autoClickerInterval: null
+        };
+
+        // Constants
+        const BASE_CLICK_VALUE = 1;
+        const COST_MULTIPLIER = 1.15;
+        const EXP_PER_LEVEL = 100;
+
+        // DOM Elements
+        const clickButton = document.getElementById('clickButton');
+        const goldDisplay = document.getElementById('gold');
+        const levelDisplay = document.getElementById('level');
+        const autoClickerToggle = document.getElementById('autoClickerToggle');
+
+        // Initialize game
+        function initGame() {
+            updateDisplay();
+            renderAchievements();
+            setupEventListeners();
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            clickButton.addEventListener('click', handleClick);
+            
+            document.getElementById('upgradeStrength').addEventListener('click', () => purchaseUpgrade('strength'));
+            document.getElementById('upgradeHealth').addEventListener('click', () => purchaseUpgrade('health'));
+            document.getElementById('upgradeSpeed').addEventListener('click', () => purchaseUpgrade('speed'));
+            document.getElementById('upgradeLuck').addEventListener('click', () => purchaseUpgrade('luck'));
+            document.getElementById('upgradeIntelligence').addEventListener('click', () => purchaseUpgrade('intelligence'));
+            
+            autoClickerToggle.addEventListener('click', toggleAutoClicker);
+        }
+
+        // Handle click
+        function handleClick(event) {
+            const critChance = gameState.stats.luck * 2; // 2% per luck point
+            const isCritical = Math.random() * 100 < critChance;
+            
+            let goldEarned = calculateGoldPerClick();
+            
+            if (isCritical) {
+                goldEarned *= 2;
+                gameState.statistics.criticalHits++;
+                showClickFeedback(event.clientX, event.clientY, goldEarned, true);
+            } else {
+                showClickFeedback(event.clientX, event.clientY, goldEarned, false);
+            }
+            
+            gameState.gold += goldEarned;
+            gameState.statistics.totalClicks++;
+            gameState.statistics.totalGoldEarned += goldEarned;
+            
+            // Add experience
+            const expGain = Math.floor(gameState.stats.intelligence * 1.5);
+            gameState.experience += expGain;
+            
+            checkLevelUp();
+            checkAchievements();
+            updateDisplay();
+        }
+
+        // Calculate gold per click
+        function calculateGoldPerClick() {
+            return BASE_CLICK_VALUE + Math.floor(gameState.stats.strength * 0.5);
+        }
+
+        // Show click feedback
+        function showClickFeedback(x, y, amount, isCritical) {
+            const feedback = document.createElement('div');
+            feedback.className = isCritical ? 'click-feedback critical' : 'click-feedback';
+            feedback.textContent = isCritical ? `KRYT! +${amount}` : `+${amount}`;
+            feedback.style.left = x + 'px';
+            feedback.style.top = y + 'px';
+            document.body.appendChild(feedback);
+            
+            setTimeout(() => {
+                feedback.remove();
+            }, 1000);
+        }
+
+        // Purchase upgrade
+        function purchaseUpgrade(stat) {
+            const cost = gameState.upgradeCosts[stat];
+            
+            if (gameState.gold >= cost) {
+                gameState.gold -= cost;
+                
+                if (stat === 'health') {
+                    gameState.stats[stat] += 10;
+                } else {
+                    gameState.stats[stat]++;
+                }
+                
+                gameState.upgradeCosts[stat] = Math.floor(cost * COST_MULTIPLIER);
+                gameState.statistics.totalUpgrades++;
+                
+                // Add experience for upgrading
+                gameState.experience += 10 * gameState.stats.intelligence;
+                
+                checkLevelUp();
+                checkAchievements();
+                updateDisplay();
+            }
+        }
+
+        // Check level up
+        function checkLevelUp() {
+            const requiredExp = gameState.level * EXP_PER_LEVEL;
+            
+            while (gameState.experience >= requiredExp) {
+                gameState.level++;
+                gameState.experience -= requiredExp;
+            }
+        }
+
+        // Toggle auto clicker
+        function toggleAutoClicker() {
+            gameState.autoClickerEnabled = !gameState.autoClickerEnabled;
+            
+            if (gameState.autoClickerEnabled) {
+                const clicksPerSecond = gameState.stats.speed * 0.5;
+                const interval = Math.max(100, 1000 / clicksPerSecond);
+                
+                gameState.autoClickerInterval = setInterval(() => {
+                    const goldEarned = Math.floor(calculateGoldPerClick() * 0.5); // 50% efficiency
+                    gameState.gold += goldEarned;
+                    gameState.statistics.totalGoldEarned += goldEarned;
+                    updateDisplay();
+                }, interval);
+                
+                autoClickerToggle.textContent = 'Auto-Clicker: ON';
+                autoClickerToggle.classList.add('active');
+            } else {
+                if (gameState.autoClickerInterval) {
+                    clearInterval(gameState.autoClickerInterval);
+                    gameState.autoClickerInterval = null;
+                }
+                autoClickerToggle.textContent = 'Auto-Clicker: OFF';
+                autoClickerToggle.classList.remove('active');
+            }
+        }
+
+        // Check achievements
+        function checkAchievements() {
+            gameState.achievements.forEach((achievement, index) => {
+                if (!achievement.unlocked) {
+                    let progress = 0;
+                    
+                    switch (achievement.type) {
+                        case 'clicks':
+                            progress = gameState.statistics.totalClicks;
+                            break;
+                        case 'upgrades':
+                            progress = gameState.statistics.totalUpgrades;
+                            break;
+                        case 'total_gold':
+                            progress = gameState.statistics.totalGoldEarned;
+                            break;
+                        case 'level':
+                            progress = gameState.level;
+                            break;
+                    }
+                    
+                    if (progress >= achievement.requirement) {
+                        achievement.unlocked = true;
+                        showAchievementUnlocked(achievement.name);
+                        renderAchievements();
+                    }
+                }
+            });
+        }
+
+        // Show achievement unlocked
+        function showAchievementUnlocked(name) {
+            // Could add a notification here
+            console.log(`Achievement unlocked: ${name}`);
+        }
+
+        // Render achievements
+        function renderAchievements() {
+            const container = document.getElementById('achievementsContainer');
+            container.innerHTML = '';
+            
+            gameState.achievements.forEach(achievement => {
+                const div = document.createElement('div');
+                div.className = 'achievement-item' + (achievement.unlocked ? ' unlocked' : '');
+                
+                div.innerHTML = `
+                    <div class="achievement-icon">${achievement.unlocked ? '✓' : '🔒'}</div>
+                    <div class="achievement-info">
+                        <div class="achievement-name">${achievement.name}</div>
+                        <div class="achievement-description">${achievement.description}</div>
+                    </div>
+                `;
+                
+                container.appendChild(div);
+            });
+        }
+
+        // Update display
+        function updateDisplay() {
+            // Update gold and level
+            goldDisplay.textContent = Math.floor(gameState.gold);
+            levelDisplay.textContent = gameState.level;
+            
+            // Update stats
+            document.getElementById('strength').textContent = gameState.stats.strength;
+            document.getElementById('health').textContent = gameState.stats.health;
+            document.getElementById('speed').textContent = gameState.stats.speed;
+            document.getElementById('luck').textContent = gameState.stats.luck;
+            document.getElementById('intelligence').textContent = gameState.stats.intelligence;
+            document.getElementById('experience').textContent = gameState.experience;
+            
+            // Update upgrade levels and costs
+            document.getElementById('strengthLevel').textContent = gameState.stats.strength;
+            document.getElementById('strengthCost').textContent = gameState.upgradeCosts.strength;
+            document.getElementById('healthLevel').textContent = gameState.stats.health;
+            document.getElementById('healthCost').textContent = gameState.upgradeCosts.health;
+            document.getElementById('speedLevel').textContent = gameState.stats.speed;
+            document.getElementById('speedCost').textContent = gameState.upgradeCosts.speed;
+            document.getElementById('luckLevel').textContent = gameState.stats.luck;
+            document.getElementById('luckCost').textContent = gameState.upgradeCosts.luck;
+            document.getElementById('intelligenceLevel').textContent = gameState.stats.intelligence;
+            document.getElementById('intelligenceCost').textContent = gameState.upgradeCosts.intelligence;
+            
+            // Enable/disable upgrade buttons
+            document.getElementById('upgradeStrength').disabled = gameState.gold < gameState.upgradeCosts.strength;
+            document.getElementById('upgradeHealth').disabled = gameState.gold < gameState.upgradeCosts.health;
+            document.getElementById('upgradeSpeed').disabled = gameState.gold < gameState.upgradeCosts.speed;
+            document.getElementById('upgradeLuck').disabled = gameState.gold < gameState.upgradeCosts.luck;
+            document.getElementById('upgradeIntelligence').disabled = gameState.gold < gameState.upgradeCosts.intelligence;
+            
+            // Update statistics
+            document.getElementById('totalClicks').textContent = gameState.statistics.totalClicks;
+            document.getElementById('totalGold').textContent = Math.floor(gameState.statistics.totalGoldEarned);
+            document.getElementById('totalUpgrades').textContent = gameState.statistics.totalUpgrades;
+            document.getElementById('criticalHits').textContent = gameState.statistics.criticalHits;
+            document.getElementById('goldPerClick').textContent = calculateGoldPerClick();
+        }
+
+        // Initialize game on load
+        initGame();
+    </script>
+</body>
+</html>
